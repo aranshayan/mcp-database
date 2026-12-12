@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aranshayan/mcp-database",
+  "title": "Database",
+  "description": "Read-only-by-default access to PostgreSQL, MySQL and SQLite with row limits and timeouts.",
+  "repository": {
+    "url": "https://github.com/aranshayan/mcp-database",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@aranshayan/mcp-database",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DATABASE_URL",
+          "description": "postgres://, mysql://, sqlite:/// or a path to a .db file",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
