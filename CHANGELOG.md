@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- The SQL guard now applies its function deny list to quoted names too.
+- `sample_rows` respects `--max-rows`.
+- Updated `mysql2` for a SQL injection advisory (GHSA-f763-mv98-7rv9). The new driver refuses to fetch a server's RSA key over plain connections; see the MySQL note in the README.
+
 ## 0.1.1
 
 - Published from GitHub Actions with npm trusted publishing, so the package now carries a provenance statement linking it to this repository and commit. No code changes.

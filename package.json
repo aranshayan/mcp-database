@@ -1,6 +1,6 @@
 {
   "name": "@aranshayan/mcp-database",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Safe, read-only-by-default MCP server for PostgreSQL, MySQL and SQLite: schema discovery, guarded queries, row limits and timeouts.",
   "mcpName": "io.github.aranshayan/mcp-database",
   "type": "module",
@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.27.0",
     "pg": "^8.23.1",
     "pg-cursor": "^2.22.1",
     "zod": "^4.6.7"
