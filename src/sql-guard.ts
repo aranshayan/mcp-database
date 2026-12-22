@@ -37,7 +37,7 @@ const STRING_PLACEHOLDER = "''";
  * comments, backslash escapes, SQLite `[bracket]` identifiers, PostgreSQL
  * dollar-quoting and nested block comments, ...).
  */
-export function sanitize(sql: string, dialect: Dialect): string {
+export function sanitize(sql: string, dialect: Dialect, keepIdentifiers = false): string {
   let out = "";
   let i = 0;
   const n = sql.length;
@@ -128,18 +128,22 @@ export function sanitize(sql: string, dialect: Dialect): string {
     if (ch === '"' || ch === "`" || (ch === "[" && dialect === "sqlite")) {
       const close = ch === "[" ? "]" : ch;
       i++;
+      const start = i;
+      let end = n;
       while (i < n) {
         if (sql[i] === close) {
           if (close !== "]" && sql[i + 1] === close) {
             i += 2;
             continue;
           }
+          end = i;
           i++;
           break;
         }
         i++;
       }
-      out += IDENT_PLACEHOLDER;
+      const name = sql.slice(start, end);
+      out += keepIdentifiers && /^\w+$/.test(name) ? ` ${name} ` : IDENT_PLACEHOLDER;
       continue;
     }
 
@@ -232,8 +236,15 @@ export function analyze(sql: string, dialect: Dialect): Analysis {
   const keyword = keywordMatch ? keywordMatch[0] : "";
   if (!keyword) return blocked("Could not determine the statement type.");
 
+  // PostgreSQL Unicode-escape identifiers (U&"pg_\0072ead_file") would hide a name from the list below.
+  if (dialect === "postgres" && /\bu&_ident_/.test(stmt)) {
+    return blocked('Unicode-escape identifiers (U&"...") are not allowed.', keyword);
+  }
+
+  // Quoting a function name ("pg_read_file"(...)) still calls it, so match with names revealed.
+  const revealed = sanitize(sql, dialect, true).toLowerCase();
   for (const [pattern, reason] of DENYLIST) {
-    if (pattern.test(stmt)) return blocked(reason, keyword);
+    if (pattern.test(stmt) || pattern.test(revealed)) return blocked(reason, keyword);
   }
 
   const hasWhere = /\bwhere\b/.test(stmt);

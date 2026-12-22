@@ -103,13 +103,13 @@ export function createServer(adapter: Adapter, opts: ServerOptions): McpServer {
       inputSchema: {
         table: z.string().min(1).describe("Table or view name (not quoted)."),
         schema: z.string().optional().describe("Schema name. Omit for the default."),
-        limit: z.number().int().min(1).max(100).default(10).describe("Number of rows (1–100)."),
+        limit: z.number().int().min(1).max(100).default(10).describe(`Number of rows (1–100, never more than ${opts.maxRows}).`),
       },
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     guarded(async ({ table, schema, limit }: { table: string; schema?: string; limit?: number }) => {
       const target = schema ? `${adapter.quoteIdent(schema)}.${adapter.quoteIdent(table)}` : adapter.quoteIdent(table);
-      const n = Math.min(Math.max(1, Math.trunc(limit ?? 10)), 100);
+      const n = Math.min(Math.max(1, Math.trunc(limit ?? 10)), 100, opts.maxRows);
       return withCounts(await adapter.query(`SELECT * FROM ${target} LIMIT ${n}`, [], { ...limits, maxRows: n }));
     }),
   );
