@@ -47,6 +47,8 @@ claude mcp add database --env DATABASE_URL=postgres://readonly:secret@localhost:
 | MySQL / MariaDB | `mysql://user:pass@host:3306/db` |
 | SQLite | `sqlite:///absolute/path/app.db` or just `./app.db` |
 
+**MySQL 8+ without TLS:** if the connection fails with a `caching_sha2_password` / RSA public key error, connect over TLS. On a network you trust (such as localhost) you can instead add `?allowPublicKeyRetrieval=true` to the URL.
+
 Requires **Node.js 22.13+**.
 
 ## Tools
